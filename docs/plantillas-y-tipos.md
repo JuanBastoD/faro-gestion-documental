@@ -97,7 +97,7 @@ Cotejo hecho sobre las fuentes del repositorio: `apps/api/src/semilla/ccd-demo.t
 | 200, 200.1 | Demostración | No usado |
 | 200.2 | CSV (Procesos y tutelas) | No usado |
 | 300, 300.1 | Demostración | 300 usado |
-| 300.2 | CSV (Cuentas por pagar) | No usado; alternativa de la fila 5 |
+| 300.2 | CSV (Cuentas por pagar) | No usado |
 | 400, 400.1 | Demostración | No usado |
 | 400.2 | CSV (Correspondencia) | No usado |
 | 500, 500.1 | CSV (Gestión ambiental y social, Licencias y permisos) | No usado |
