@@ -2,7 +2,7 @@
 
 - **Fecha:** 6 de diciembre de 2026
 - **Tarea:** C4 del prompt maestro de la feria (clasificar las 14 plantillas y vincularlas con el cuadro de clasificación documental, CCD, provisional).
-- **Alcance:** clasificación y propuesta. No cambia la base de datos, no crea migraciones ni tipos en el catálogo; eso queda para una tarea posterior (migración o importación del CCD, ADR-010).
+- **Alcance:** clasificación y propuesta. No cambia la base de datos, no crea migraciones ni tipos en el catálogo. El importador de ADR-010 solo gestiona series y subseries del cuadro; no crea tipos documentales ni permisos. La creación de tipos y sus permisos corresponde a la migración o semilla de C3.
 - **Etiquetas de certeza:** [CONFIRMADO] verificado en el repositorio o en los archivos; [POR VERIFICAR] falta un dato o una decisión de la entidad; [SUPUESTO] razonable pero sin confirmar; [PROPUESTA] propuesta del equipo; [DESCARTADO] se consideró y no se usa.
 
 ## 1. Estado del cuadro de clasificación
@@ -10,7 +10,7 @@
 - [CONFIRMADO] **No existe un CCD aprobado por la entidad en el repositorio.** Las series y subseries que se usan aquí vienen del cuadro de demostración, que el propio código declara como [SUPUESTO] y no aprobado (`apps/api/src/semilla/ccd-demo.ts`), y del CSV ficticio de ejemplo (`docs/ejemplos/cuadro-ejemplo.csv`).
 - [CONFIRMADO] Del cuadro de demostración se usan: `100` Gestión contractual; `100.1` Contratos de obra; `100.2` Interventoría; `300` Gestión financiera.
 - [CONFIRMADO] El cuadro de demostración **no tiene subseries para actas, reinicios, suspensiones, recibos ni informes de supervisión**. Esas subseries son propuestas nuevas, con códigos que no aparecen ni en el cuadro de demostración ni en el CSV de ejemplo.
-- [PROPUESTA] Subseries nuevas, con código libre verificado (ver sección 5): `100.4` Actas de ejecución de obra; `100.5` Actas de ejecución de interventoría; `100.6` Informes de supervisión; `300.3` Aprobación de precios unitarios no previstos.
+- [PROPUESTA] Subseries nuevas, con códigos no usados en las dos fuentes del proyecto (ver sección 5); no se afirma que estén libres en el CCD de la entidad: `100.4` Actas de ejecución de obra; `100.5` Actas de ejecución de interventoría; `100.6` Informes de supervisión; `300.3` Aprobación de precios unitarios no previstos.
 - [POR VERIFICAR] La encargada del archivo de la entidad debe validar series y subseries; hasta entonces son provisionales (ADR-010, sección 1).
 
 ## 2. Tabla de clasificación (14 plantillas)
@@ -23,7 +23,7 @@ Los nombres de la columna «Plantilla» son los nombres de archivo sin la extens
 | 2 | ACTA DE INICIO OBRA | Acta de inicio de obra | Operativa / acta de ejecución | 100 Gestión contractual / 100.4 Actas de ejecución de obra | Subserie propuesta | Ingeniero(a) | — |
 | 3 | ACTA DE INICIO | Acta de inicio | Operativa / acta de ejecución | 100 Gestión contractual / 100.4 Actas de ejecución de obra | Subserie propuesta | Ingeniero(a) | [POR VERIFICAR] El nombre no indica si es de obra o de interventoría. Si es de interventoría, pasa a 100.5. |
 | 4 | ACTA DE MODIFICACION DE CANTIDADES | Modificación de cantidades | Operativa / acta de modificación | 100 Gestión contractual / 100.4 Actas de ejecución de obra | Subserie propuesta | Ingeniero(a) | [POR VERIFICAR] Cambia cantidades técnicas (operativa) y también el valor del contrato (financiera). Se mantiene operativa por ser decisión técnica de la supervisión. |
-| 5 | ACTA DE RECIBO PARCIAL No | Acta de recibo parcial | Operativa / acta de ejecución | 100 Gestión contractual / 100.4 Actas de ejecución de obra | Subserie propuesta | Ingeniero(a) | [POR VERIFICAR] Tiene efecto de pago. La regla del usuario la clasifica como operativa (actas parciales). Alternativa: financiera, con subserie 300.2 Cuentas por pagar (existe en el CSV de ejemplo, no en el cuadro de demostración). |
+| 5 | ACTA DE RECIBO PARCIAL No | Acta de recibo parcial | Operativa / acta de ejecución | 100 Gestión contractual / 100.4 Actas de ejecución de obra | Subserie propuesta | Ingeniero(a) | Operativa por regla expresa del usuario (actas parciales). Aunque sustente un pago, su función primaria es registrar la ejecución verificada (criterio de documentos mixtos, sección 3). No es pendiente ni candidata a edición financiera. |
 | 6 | ACTA DE REINICIO DE INTERVENTORIA | Reinicio de interventoría | Operativa / acta de ejecución | 100 Gestión contractual / 100.5 Actas de ejecución de interventoría | Subserie propuesta | Ingeniero(a) | — |
 | 7 | ACTA DE REINICIO DE OBRA | Reinicio de obra | Operativa / acta de ejecución | 100 Gestión contractual / 100.4 Actas de ejecución de obra | Subserie propuesta | Ingeniero(a) | — |
 | 8 | ACTA DE SUSPENSION INTER | Suspensión de interventoría | Operativa / acta de ejecución | 100 Gestión contractual / 100.5 Actas de ejecución de interventoría | Subserie propuesta | Ingeniero(a) | [POR VERIFICAR] «INTER» se lee como interventoría; confirmar con la entidad. |
@@ -59,11 +59,12 @@ Esta política aplica la regla del usuario (matriz de permisos de C3). No es un 
 
 | Tipo | Criterio para clasificar | Quién edita [PROPUESTA] | Plantillas |
 |---|---|---|---|
-| Financiero | El documento fija o registra un valor monetario que se paga o compromete. | Contadores, tesoreros y el jefe de área correspondiente. | 1 |
-| Jurídico | Es un contrato o modifica obligaciones contractuales. | Personal jurídico (y jefe de área correspondiente). | 10, 11, 12, 13 |
-| Operativo | Registra la ejecución técnica (inicio, reinicio, suspensión, cantidades, recibos parciales, supervisión). Lo manejan los ingenieros. | Ingenieros. | 2–9, 14 |
+| Financiero | Su función primaria es fijar o aprobar un valor monetario. | Contadores, tesoreros y el jefe de área correspondiente. | 1 |
+| Jurídico | Su función primaria es un contrato o modificar obligaciones contractuales. | Personal jurídico (y jefe de área correspondiente). | 10, 11, 12, 13 |
+| Operativo | Su función primaria es registrar la ejecución técnica (inicio, reinicio, suspensión, cantidades, recibos parciales, supervisión). Lo manejan los ingenieros. | Ingenieros. | 2–9, 14 |
 
-- [POR VERIFICAR] Decisiones de la entidad que cambian la tabla: plantillas 4 y 5 (efecto económico) y 1 (categoría). Si pasan a financiera, su editor cambia a contadores/tesoreros, y su serie pasa a 300.
+- [PROPUESTA] Criterio para documentos mixtos: se clasifica por función primaria, es decir, por el efecto para el que el documento está diseñado dentro del proceso, no por sus efectos secundarios. Si la regla expresa del usuario asigna un tipo, ese tipo prevalece. Ejemplo: el recibo parcial sustenta un pago, pero su función primaria es registrar la ejecución verificada: operativo.
+- [POR VERIFICAR] Decisiones de la entidad que pueden cambiar la tabla: plantilla 1 (categoría, si pasa a jurídica su editor cambia a personal jurídico) y plantilla 4 (función primaria: técnica, operativa, o económica, financiera; en ese caso su serie pasa a 300).
 - [PROPUESTA] La consulta de los documentos sigue abierta a todos los usuarios activos, como hoy; la edición se restringe por tipo (decisión abierta del prompt maestro, sección 3, C3).
 
 ## 4. Evidencia de verificación
@@ -100,23 +101,23 @@ Cotejo hecho sobre las fuentes del repositorio: `apps/api/src/semilla/ccd-demo.t
 | 400, 400.1 | Demostración | No usado |
 | 400.2 | CSV (Correspondencia) | No usado |
 | 500, 500.1 | CSV (Gestión ambiental y social, Licencias y permisos) | No usado |
-| 100.4, 100.5, 100.6, 300.3 | Ninguna | Propuestas nuevas, sin colisión |
+| 100.4, 100.5, 100.6, 300.3 | Ninguna de las dos fuentes | Propuestas nuevas, sin colisión en las fuentes del proyecto |
 
-- [CONFIRMADO] Ninguna propuesta colisiona con un código existente.
+- [CONFIRMADO] Ninguna propuesta colisiona con un código de las dos fuentes del proyecto (cuadro de demostración y CSV de ejemplo). No se verificó contra el CCD de la entidad, que no existe en el repositorio.
 - [CONFIRMADO] El nombre de cada subserie propuesta no repite un nombre existente en el mismo nivel.
 
 ## 6. Decisiones
 
 - **[PROPUESTA] Contratos como jurídicos, con serie en Gestión contractual.** La categoría controla quién edita; la serie controla dónde se archiva. Alternativa descartada: mover los contratos a Gestión jurídica (200): rompería la correspondencia con el cuadro de demostración, que ya ubica obra e interventoría en 100.
-- **[PROPUESTA] Actas de ejecución en subseries propias (100.4 y 100.5), no en una sola.** Separar obra e interventoría sigue la estructura de los contratos. Alternativa descartada: una sola subserie para todas las actas, que mezcla dos ámbitos con editores distintos.
+- **[PROPUESTA] Actas de ejecución en subseries propias (100.4 y 100.5), no en una sola.** El motivo es archivístico: cada acta se archiva bajo el objeto del contrato al que pertenece (obra o interventoría). No es un criterio de permisos: el editor de ambas subseries es ingeniería. Alternativa descartada: una sola subserie para todas las actas, que mezcla en un mismo grupo documental actas de dos objetos contractuales.
 - **[PROPUESTA] Regalías como subtipo, no como subserie.** Evita duplicar subseries por fuente de recursos. Pendiente de confirmar con la entidad.
-- **[DESCARTADO] Clasificar el recibo parcial como financiero** por el efecto de pago. La regla del usuario lo deja con los ingenieros, y la decisión se deja a la entidad (fila 5).
+- **[DESCARTADO] Clasificar el recibo parcial como financiero** por el efecto de pago. La regla expresa del usuario lo asigna a operativo y su función primaria es registrar la ejecución (sección 3, documentos mixtos). No es pendiente.
 - **[DESCARTADO] Copiar contenido de las plantillas** para verificar campos. Solo se usó la estructura del contenedor.
 
 ## 7. Pendientes para el usuario y la entidad
 
 1. Validar las subseries propuestas (100.4, 100.5, 100.6, 300.3) con la encargada del archivo.
-2. Decidir la categoría de las plantillas 1, 4 y 5 (ver sección 3).
+2. Decidir la categoría de las plantillas 1 y 4 (ver sección 3).
 3. Confirmar si los contratos de regalías necesitan subserie propia (filas 11 y 13).
 4. Confirmar que «INTER» en la plantilla 8 significa interventoría.
-5. Cuando se cargue el tipo en la base: migración o importación del CCD (ADR-010), con su ADR.
+5. Cuando se carguen los tipos en la base: la importación del CCD (ADR-010) solo carga series y subseries; los tipos y sus permisos requieren la migración o semilla de C3, con su ADR.
